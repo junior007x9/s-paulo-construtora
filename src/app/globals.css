@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-barlow), "Barlow Condensed", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+
+  --color-navy-950: #050f20;
+  --color-navy-900: #07162e;
+  --color-navy-800: #0d2b5b;
+  --color-navy-700: #10346b;
+  --color-cobalt-600: #10438f;
+  --color-cobalt-500: #1e63b8;
+  --color-blueprint: #3b93e8;
+  --color-blueprint-soft: #7cc0ff;
+  --color-amber-brand: #d97f12;
+  --color-amber-glow: #f5a623;
+  --color-cement-50: #f6f4f0;
+  --color-cement-100: #f0ede7;
+  --color-cement-200: #e5e0d7;
+  --color-cement-300: #d1cac0;
+  --color-cement-500: #7f7970;
+  --color-slate-ink: #172030;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #07162e;
+  color: #172030;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Architectural subtle blueprint grid for dark engineering surfaces */
+.bg-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(92, 169, 242, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(92, 169, 242, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(92, 169, 242, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(92, 169, 242, 0.03) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+
+/* Subtle burnt-cement (cimento queimado) architectural paper surface */
+.bg-cement-surface {
+  background-color: #f3f0ea;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.72), transparent 55%),
+    radial-gradient(circle at 82% 84%, rgba(196, 189, 178, 0.34), transparent 52%);
+}
+
+/* Custom thin architectural range slider */
+input[type="range"].arch-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(147, 197, 253, 0.25);
+  outline: none;
+}
+
+input[type="range"].arch-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #f5a623;
+  border: 2px solid #07162e;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.25);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].arch-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].arch-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #f5a623;
+  border: 2px solid #07162e;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

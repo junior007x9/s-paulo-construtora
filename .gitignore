@@ -1,0 +1,14 @@
+# Sistema e editores
+.DS_Store
+
+# Dependências e build comuns
+node_modules/
+dist/
+.env
+.env.local
+
+# Alvos e evidências pesadas (remova ou ajuste se quiser versionar)
+alvos/*
+!alvos/.gitkeep
+evidencias/*
+!evidencias/.gitkeep
