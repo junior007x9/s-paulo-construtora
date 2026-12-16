@@ -7,7 +7,7 @@ import {
   Star,
 } from "lucide-react";
 import { COMPANY, GOOGLE_REVIEWS } from "@/lib/company";
-import { BrandLogo } from "./BrandLogo";
+import { OfficeGallery } from "./OfficeGallery";
 
 export function AboutReviewsSection() {
   return (
@@ -19,32 +19,7 @@ export function AboutReviewsSection() {
         {/* About split */}
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <div className="relative overflow-hidden rounded-3xl border border-[#cfc8bc] bg-[#172030] shadow-xl shadow-[#0d2b5b]/12">
-              <img
-                src="/images/escritorio-engenharia.jpg"
-                alt="Ambiente ilustrativo do escritório de engenharia com parede em cimento queimado"
-                loading="lazy"
-                className="aspect-[16/10] w-full object-cover"
-              />
-              {/* Subtle architectural acrylic-style logo preview on the burnt-cement wall */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute left-[24%] top-[19%] hidden opacity-85 mix-blend-multiply drop-shadow-[0_4px_10px_rgba(6,19,38,0.28)] sm:block"
-                style={{
-                  transform:
-                    "perspective(680px) rotateY(22deg) skewY(-6deg) scale(0.88)",
-                }}
-              >
-                <BrandLogo
-                  variant="dark"
-                  layout="stacked"
-                  className="text-[#0c3576]"
-                />
-              </div>
-              <span className="absolute right-3.5 bottom-3.5 rounded-full bg-[#061326]/78 px-3 py-1 font-mono text-[10px] tracking-wider text-white/90 uppercase backdrop-blur-sm">
-                Ambiente ilustrativo · Escritório Gurupi
-              </span>
-            </div>
+            <OfficeGallery />
           </div>
 
           <div className="lg:col-span-6">
@@ -69,9 +44,9 @@ export function AboutReviewsSection() {
               </span>
               , com acompanhamento técnico do engenheiro{" "}
               <strong className="text-[#0d2b5b]">{COMPANY.leadEngineer}</strong>
-              , e recebemos nossos clientes em nosso escritório na{" "}
+              , e recebemos nossos clientes em nosso escritório no{" "}
               <strong className="text-[#0d2b5b]">
-                Av. Mirtes Melão, Nº 6667 — Gurupi
+                Ed. Gurupi — Av. Mirtes Melão, Nº 6667 (Gurupi)
               </strong>{" "}
               para reuniões de alinhamento, apresentação de projetos e
               consultoria de financiamento.

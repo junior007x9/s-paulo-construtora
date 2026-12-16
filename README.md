@@ -1,7 +1,9 @@
 # S.Paulo Construtora — Site Institucional 3D & Sistema
 
-- **Status:** `em-andamento`
+- **Status:** `concluido`
 - **Criado em:** `2026-12-15`
+- **Repositório GitHub:** https://github.com/junior007x9/s-paulo-construtora.git
+- **Produção (Vercel):** https://spauloconstrutora.vercel.app
 - **Tipo:** Site web 3D + sistema próprio (Next.js 15, React Three Fiber / Three.js, Tailwind CSS v4, Framer Motion, Turso/libSQL)
 - **Alvo:**
   - **S.Paulo Construtora** — Teresina - PI (`Av. Mirtes Melão, Nº 6667 - Gurupi, 64090-095`)
@@ -29,6 +31,8 @@ Apresentar à **S.Paulo Construtora** (que ainda não possui website no Google n
 
 - [x] Coletar dados reais da empresa no Google Maps e Instagram
 - [x] Fechar escopo (site 3D + orçamento no Turso + painel admin)
-- [ ] Configurar e implementar Next.js + Three.js/R3F + Turso em `src/`
-- [ ] Validar build, TypeScript, lint, API/banco e visual no navegador
+- [x] Configurar e implementar Next.js + Three.js/R3F + Turso em `src/`
+- [x] Validar build, TypeScript, lint, API/banco e visual no navegador (com ajustes de câmera 3D, iluminação, sliders e acessibilidade)
+- [x] Publicar via GitHub + Vercel + Turso remoto (`https://spauloconstrutora.vercel.app`)
+- [ ] *(Opcional após aprovação da empresa)* Confirmar CEP, trocar renders ilustrativos pelas fotos oficiais via `/admin` e revisar depoimentos
 # s-paulo-construtora

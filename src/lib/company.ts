@@ -10,6 +10,7 @@ export const COMPANY = {
   leadEngineer: "Marcos Vinícius Paulo",
   serviceArea: "Teresina - PI e região",
   address: {
+    building: "Ed. Gurupi",
     street: "Av. Mirtes Melão",
     number: "Nº 6667",
     neighborhood: "Gurupi",
@@ -18,8 +19,8 @@ export const COMPANY = {
     cep: "64090-095",
     cepInstagramNote: "64090-096",
     plusCode: "W776+X8 Gurupi, Teresina - PI",
-    formatted: "Av. Mirtes Melão, Nº 6667 — Gurupi, Teresina - PI",
-    full: "Av. Mirtes Melão, Nº 6667 — Gurupi, Teresina - PI, 64090-095",
+    formatted: "Ed. Gurupi · Av. Mirtes Melão, Nº 6667 — Gurupi, Teresina - PI",
+    full: "Ed. Gurupi · Av. Mirtes Melão, Nº 6667 — Gurupi, Teresina - PI, 64090-095",
   },
   coordinates: {
     lat: -5.0850404,
@@ -285,7 +286,11 @@ export const BUILTIN_IMAGES = [
     url: "/images/obra-drone-terreno.jpg",
   },
   {
-    label: "Escritório S.Paulo (ilustrativo)",
-    url: "/images/escritorio-engenharia.jpg",
+    label: "Escritório S.Paulo (foto real)",
+    url: "/images/escritorio-real.jpg",
+  },
+  {
+    label: "Ed. Gurupi — Fachada (foto real)",
+    url: "/images/edificio-gurupi.jpg",
   },
 ] as const;
