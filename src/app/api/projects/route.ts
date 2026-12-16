@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { isAdminAuthenticated } from "@/lib/auth";
+import { recordAuditLog } from "@/lib/audit";
+import { getAdminSession } from "@/lib/auth";
 import { ensureDb, getProjectById, listProjects } from "@/lib/db";
 import { slugify } from "@/lib/utils";
 import { projectInputSchema } from "@/lib/validation";
@@ -22,8 +23,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
+  const session = await getAdminSession();
+  if (!session) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
   }
 
@@ -98,6 +99,17 @@ export async function POST(request: Request) {
     });
 
     const created = await getProjectById(id);
+
+    await recordAuditLog({
+      actor: session,
+      action: "project.create",
+      entityType: "project",
+      entityId: id,
+      entityLabel: data.title,
+      after: created,
+      request,
+    });
+
     revalidatePath("/");
     revalidatePath(`/projetos/${slug}`);
     revalidatePath("/admin");

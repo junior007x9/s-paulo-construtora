@@ -8,23 +8,31 @@ import {
   Database,
   ExternalLink,
   Inbox,
+  KeyRound,
   Loader2,
   LogOut,
   MessageCircle,
   Pencil,
   Plus,
   Save,
+  ShieldCheck,
   Trash2,
+  Users,
   X,
 } from "lucide-react";
+import type { AuditIntegrityReport } from "@/lib/audit";
 import { BUILTIN_IMAGES } from "@/lib/company";
 import {
+  ADMIN_ROLE_LABELS,
   LAND_LABELS,
   LEAD_STATUS_LABELS,
   PROJECT_CATEGORY_LABELS,
   PROJECT_STATUS_LABELS,
   SERVICE_LABELS,
   STANDARD_LABELS,
+  type AdminSessionUser,
+  type AdminUser,
+  type AuditLogEntry,
   type Lead,
   type LeadStatus,
   type Model3DId,
@@ -35,6 +43,8 @@ import {
 } from "@/lib/types";
 import { buildWhatsAppUrl, cn, formatDateBR } from "@/lib/utils";
 import { BrandLogo } from "./BrandLogo";
+import { AdminUsersPanel } from "./AdminUsersPanel";
+import { AdminAuditPanel } from "./AdminAuditPanel";
 
 interface ProjectFormDraft {
   id?: string;
@@ -116,25 +126,43 @@ function projectToDraft(p: Project): ProjectFormDraft {
 }
 
 export function AdminDashboard({
+  currentUser,
   initialProjects,
   initialLeads,
+  initialUsers,
+  initialAuditLogs,
+  initialAuditIntegrity,
   dbLabel,
   dbMode,
 }: {
+  currentUser: AdminSessionUser;
   initialProjects: Project[];
   initialLeads: Lead[];
+  initialUsers: AdminUser[];
+  initialAuditLogs: AuditLogEntry[];
+  initialAuditIntegrity: AuditIntegrityReport;
   dbLabel: string;
   dbMode: "turso-remote" | "sqlite-local";
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"projects" | "leads">("leads");
+  const isOwner = currentUser.role === "owner";
+  const canDelete = currentUser.role === "owner" || currentUser.role === "admin";
+  const [tab, setTab] = useState<"leads" | "projects" | "users" | "audit">(
+    "leads",
+  );
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
+  const [users, setUsers] = useState<AdminUser[]>(initialUsers);
   const [leadFilter, setLeadFilter] = useState<"todos" | LeadStatus>("todos");
   const [draft, setDraft] = useState<ProjectFormDraft | null>(null);
   const [savingProject, setSavingProject] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [pwdModalOpen, setPwdModalOpen] = useState(false);
+  const [curPwd, setCurPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [pwdSaving, setPwdSaving] = useState(false);
+  const [pwdError, setPwdError] = useState<string | null>(null);
   const [leadNotesDraft, setLeadNotesDraft] = useState<Record<string, string>>(
     () =>
       Object.fromEntries(initialLeads.map((l) => [l.id, l.notes])),
@@ -142,7 +170,33 @@ export function AdminDashboard({
 
   function showToast(msg: string) {
     setToast(msg);
-    setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3200);
+    setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3500);
+  }
+
+  async function handleChangeOwnPassword(e: FormEvent) {
+    e.preventDefault();
+    setPwdSaving(true);
+    setPwdError(null);
+    try {
+      const res = await fetch("/api/admin/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword: curPwd, newPassword: newPwd }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setPwdError(data.error ?? "Não foi possível alterar a senha.");
+        return;
+      }
+      setPwdModalOpen(false);
+      setCurPwd("");
+      setNewPwd("");
+      showToast("Sua senha foi atualizada com sucesso.");
+    } catch {
+      setPwdError("Erro de rede ao alterar senha.");
+    } finally {
+      setPwdSaving(false);
+    }
   }
 
   const kpis = useMemo(() => {
@@ -311,6 +365,12 @@ export function AdminDashboard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-blue-100">
+              <strong className="text-white">{currentUser.name}</strong>
+              <span className="font-mono text-[10px] text-[#f5a623] uppercase">
+                · {ADMIN_ROLE_LABELS[currentUser.role]}
+              </span>
+            </span>
             <span
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase",
@@ -322,6 +382,21 @@ export function AdminDashboard({
               <Database className="h-3 w-3" />
               {dbLabel}
             </span>
+            {!currentUser.isEnvMaster ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setPwdError(null);
+                  setCurPwd("");
+                  setNewPwd("");
+                  setPwdModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-blue-100 hover:bg-white/10"
+              >
+                <KeyRound className="h-3.5 w-3.5 text-[#f5a623]" />
+                Minha senha
+              </button>
+            ) : null}
             <Link
               href="/"
               className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-medium text-blue-100 hover:bg-white/10"
@@ -392,7 +467,7 @@ export function AdminDashboard({
 
         {/* Tab bar */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#d4cdc2] pb-4">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setTab("leads")}
@@ -419,6 +494,36 @@ export function AdminDashboard({
               <Building2 className="h-4 w-4" />
               Projetos &amp; Obras ({projects.length})
             </button>
+            {isOwner ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setTab("users")}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold tracking-wide uppercase transition",
+                    tab === "users"
+                      ? "bg-[#0d2b5b] text-white"
+                      : "border border-[#cfc7bb] bg-white text-[#2c384a] hover:border-[#0d2b5b]/40",
+                  )}
+                >
+                  <Users className="h-4 w-4" />
+                  Usuários ({users.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab("audit")}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold tracking-wide uppercase transition",
+                    tab === "audit"
+                      ? "bg-[#0d2b5b] text-white"
+                      : "border border-[#cfc7bb] bg-white text-[#2c384a] hover:border-[#0d2b5b]/40",
+                  )}
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  Auditoria
+                </button>
+              </>
+            ) : null}
           </div>
 
           {tab === "projects" ? (
@@ -534,14 +639,16 @@ export function AdminDashboard({
                             ),
                           )}
                         </select>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteLead(lead)}
-                          aria-label={`Excluir orçamento ${lead.protocol}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e2dbd0] text-[#6d7582] hover:border-red-300 hover:bg-red-50 hover:text-red-600"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        {canDelete ? (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteLead(lead)}
+                            aria-label={`Excluir orçamento ${lead.protocol}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e2dbd0] text-[#6d7582] hover:border-red-300 hover:bg-red-50 hover:text-red-600"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        ) : null}
                       </div>
                     </div>
 
@@ -623,7 +730,7 @@ export function AdminDashboard({
               </div>
             )}
           </div>
-        ) : (
+        ) : tab === "projects" ? (
           /* PROJECTS TAB */
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((p) => (
@@ -684,21 +791,36 @@ export function AdminDashboard({
                         <Pencil className="h-3 w-3" />
                         Editar
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteProject(p)}
-                        aria-label={`Excluir ${p.title}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#e2dbd0] text-[#6d7582] hover:border-red-300 hover:bg-red-50 hover:text-red-600"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      {canDelete ? (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteProject(p)}
+                          aria-label={`Excluir ${p.title}`}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#e2dbd0] text-[#6d7582] hover:border-red-300 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      ) : null}
                     </div>
                   </div>
                 </div>
               </div>
             ))}
           </div>
-        )}
+        ) : tab === "users" && isOwner ? (
+          <AdminUsersPanel
+            users={users}
+            currentUser={currentUser}
+            onUsersChange={setUsers}
+            onNotify={showToast}
+          />
+        ) : tab === "audit" && isOwner ? (
+          <AdminAuditPanel
+            initialLogs={initialAuditLogs}
+            initialIntegrity={initialAuditIntegrity}
+            onNotify={showToast}
+          />
+        ) : null}
       </main>
 
       {/* Create / Edit Project Modal */}
@@ -1095,6 +1217,95 @@ export function AdminDashboard({
                     <Save className="h-3.5 w-3.5" />
                   )}
                   Salvar projeto
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Change own password modal */}
+      {pwdModalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Alterar minha senha"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#050f20]/75 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-[#d6cfc4] bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#ece7df] pb-3">
+              <h2 className="font-display text-2xl font-extrabold text-[#0d2b5b] uppercase">
+                Alterar minha senha
+              </h2>
+              <button
+                type="button"
+                onClick={() => setPwdModalOpen(false)}
+                aria-label="Fechar"
+                className="rounded-full p-1.5 text-[#5c6573] hover:bg-[#f3f0ea]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleChangeOwnPassword} className="mt-4 space-y-4">
+              {pwdError ? (
+                <div className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {pwdError}
+                </div>
+              ) : null}
+              <div>
+                <label
+                  htmlFor="own-current-pwd"
+                  className="block text-xs font-bold text-[#0d2b5b]"
+                >
+                  Senha atual *
+                </label>
+                <input
+                  id="own-current-pwd"
+                  name="currentPassword"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={curPwd}
+                  onChange={(e) => setCurPwd(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#cfc7bb] px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="own-new-pwd"
+                  className="block text-xs font-bold text-[#0d2b5b]"
+                >
+                  Nova senha (mín. 8 caracteres) *
+                </label>
+                <input
+                  id="own-new-pwd"
+                  name="newPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  value={newPwd}
+                  onChange={(e) => setNewPwd(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#cfc7bb] px-3 py-2 text-sm"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPwdModalOpen(false)}
+                  className="rounded-full border border-[#cfc7bb] px-4 py-2 text-xs font-semibold text-[#374151]"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={pwdSaving}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0d2b5b] px-5 py-2 text-xs font-bold text-white hover:bg-[#10438f] disabled:opacity-60"
+                >
+                  {pwdSaving ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : null}
+                  Salvar nova senha
                 </button>
               </div>
             </form>

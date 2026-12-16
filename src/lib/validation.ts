@@ -90,5 +90,37 @@ export const leadUpdateSchema = z.object({
 });
 
 export const loginSchema = z.object({
+  email: z.string().trim().email("Informe um e-mail válido.").max(120).optional().or(z.literal("")),
   password: z.string().min(1, "Informe a senha."),
+  mode: z.enum(["user", "master"]).default("user"),
 });
+
+export const adminUserCreateSchema = z.object({
+  name: z.string().trim().min(2, "Informe o nome (mín. 2 caracteres).").max(100),
+  email: z.string().trim().toLowerCase().email("Informe um e-mail válido.").max(120),
+  role: z.enum(["owner", "admin", "editor"]),
+  password: z
+    .string()
+    .min(8, "A senha deve ter no mínimo 8 caracteres.")
+    .max(128),
+});
+
+export const adminUserUpdateSchema = z.object({
+  name: z.string().trim().min(2).max(100).optional(),
+  role: z.enum(["owner", "admin", "editor"]).optional(),
+  active: z.boolean().optional(),
+  password: z
+    .string()
+    .min(8, "A nova senha deve ter no mínimo 8 caracteres.")
+    .max(128)
+    .optional(),
+});
+
+export const changeOwnPasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Informe sua senha atual."),
+  newPassword: z
+    .string()
+    .min(8, "A nova senha deve ter no mínimo 8 caracteres.")
+    .max(128),
+});
+

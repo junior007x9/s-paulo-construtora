@@ -1,12 +1,23 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated, isAdminConfigured } from "@/lib/auth";
+import {
+  getAdminSession,
+  isAdminConfigured,
+  isMasterKeyConfigured,
+} from "@/lib/auth";
+import { countActiveUsers } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const authenticated = await isAdminAuthenticated();
+  const [user, activeUsers] = await Promise.all([
+    getAdminSession(),
+    countActiveUsers().catch(() => 0),
+  ]);
   return NextResponse.json({
-    authenticated,
+    authenticated: user !== null,
+    user,
     configured: isAdminConfigured(),
+    masterConfigured: isMasterKeyConfigured(),
+    hasUsers: activeUsers > 0,
   });
 }

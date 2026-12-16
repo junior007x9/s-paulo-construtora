@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { isAdminAuthenticated } from "@/lib/auth";
+import { recordAuditLog } from "@/lib/audit";
+import { canDeleteRecords, getAdminSession } from "@/lib/auth";
 import { ensureDb, getProjectById } from "@/lib/db";
 import { slugify } from "@/lib/utils";
 import { projectUpdateSchema } from "@/lib/validation";
@@ -30,8 +31,8 @@ export async function GET(_request: Request, context: RouteContext) {
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
+  const session = await getAdminSession();
+  if (!session) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
   }
 
@@ -139,6 +140,18 @@ export async function PATCH(request: Request, context: RouteContext) {
     });
 
     const updated = await getProjectById(id);
+
+    await recordAuditLog({
+      actor: session,
+      action: "project.update",
+      entityType: "project",
+      entityId: id,
+      entityLabel: updated?.title ?? current.title,
+      before: current,
+      after: updated,
+      request,
+    });
+
     revalidatePath("/");
     revalidatePath(`/projetos/${current.slug}`);
     revalidatePath(`/projetos/${nextSlug}`);
@@ -154,10 +167,16 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 }
 
-export async function DELETE(_request: Request, context: RouteContext) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
+export async function DELETE(request: Request, context: RouteContext) {
+  const session = await getAdminSession();
+  if (!session) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+  if (!canDeleteRecords(session.role)) {
+    return NextResponse.json(
+      { error: "Seu perfil (Editor) não permite excluir projetos." },
+      { status: 403 },
+    );
   }
 
   try {
@@ -172,6 +191,16 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
     const db = await ensureDb();
     await db.execute({ sql: `DELETE FROM projects WHERE id = ?`, args: [id] });
+
+    await recordAuditLog({
+      actor: session,
+      action: "project.delete",
+      entityType: "project",
+      entityId: id,
+      entityLabel: current.title,
+      before: current,
+      request,
+    });
 
     revalidatePath("/");
     revalidatePath(`/projetos/${current.slug}`);

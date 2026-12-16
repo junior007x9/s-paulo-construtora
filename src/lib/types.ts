@@ -120,3 +120,71 @@ export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
   fechado: "Fechado",
   arquivado: "Arquivado",
 };
+
+export type AdminRole = "owner" | "admin" | "editor";
+
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole;
+  active: boolean;
+  created_by: string;
+  last_login_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminSessionUser {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole;
+  isEnvMaster: boolean;
+}
+
+export type AuditEntityType = "auth" | "project" | "lead" | "user";
+
+export interface AuditLogEntry {
+  id: string;
+  seq: number;
+  created_at: string;
+  actor_id: string;
+  actor_name: string;
+  actor_email: string;
+  actor_role: AdminRole;
+  action: string;
+  entity_type: AuditEntityType;
+  entity_id: string;
+  entity_label: string;
+  before_json: string;
+  after_json: string;
+  ip_address: string;
+  user_agent: string;
+  prev_hash: string;
+  entry_hash: string;
+}
+
+export const ADMIN_ROLE_LABELS: Record<AdminRole, string> = {
+  owner: "Proprietário",
+  admin: "Gestor",
+  editor: "Editor",
+};
+
+export const AUDIT_ACTION_LABELS: Record<string, string> = {
+  "auth.login.success": "Login realizado",
+  "auth.login.failed": "Tentativa de login falhou",
+  "auth.logout": "Logout realizado",
+  "auth.password.changed": "Senha própria alterada",
+  "project.create": "Projeto criado",
+  "project.update": "Projeto editado",
+  "project.delete": "Projeto excluído",
+  "lead.update": "Orçamento atualizado",
+  "lead.delete": "Orçamento excluído",
+  "user.create": "Usuário criado",
+  "user.update": "Usuário atualizado",
+  "user.password_reset": "Senha de usuário redefinida",
+  "user.deactivate": "Usuário desativado",
+  "user.reactivate": "Usuário reativado",
+};
+

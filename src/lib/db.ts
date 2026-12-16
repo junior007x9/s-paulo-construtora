@@ -1,5 +1,9 @@
 import { createClient, type Client, type Row } from "@libsql/client";
 import type {
+  AdminRole,
+  AdminUser,
+  AuditEntityType,
+  AuditLogEntry,
   Lead,
   LeadStatus,
   LandStatus,
@@ -112,11 +116,54 @@ async function runSchemaAndSeed(): Promise<void> {
     )
   `);
 
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS admin_users (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      role TEXT NOT NULL DEFAULT 'editor',
+      password_hash TEXT NOT NULL,
+      active INTEGER NOT NULL DEFAULT 1,
+      created_by TEXT NOT NULL DEFAULT '',
+      last_login_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )
+  `);
+
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id TEXT PRIMARY KEY,
+      seq INTEGER UNIQUE NOT NULL,
+      created_at TEXT NOT NULL,
+      actor_id TEXT NOT NULL,
+      actor_name TEXT NOT NULL,
+      actor_email TEXT NOT NULL,
+      actor_role TEXT NOT NULL,
+      action TEXT NOT NULL,
+      entity_type TEXT NOT NULL,
+      entity_id TEXT NOT NULL DEFAULT '',
+      entity_label TEXT NOT NULL DEFAULT '',
+      before_json TEXT NOT NULL DEFAULT '',
+      after_json TEXT NOT NULL DEFAULT '',
+      ip_address TEXT NOT NULL DEFAULT '',
+      user_agent TEXT NOT NULL DEFAULT '',
+      prev_hash TEXT NOT NULL,
+      entry_hash TEXT NOT NULL
+    )
+  `);
+
   await db.execute(
     `CREATE INDEX IF NOT EXISTS idx_projects_order ON projects (featured DESC, display_order ASC, created_at DESC)`,
   );
   await db.execute(
     `CREATE INDEX IF NOT EXISTS idx_leads_created ON leads (created_at DESC)`,
+  );
+  await db.execute(
+    `CREATE INDEX IF NOT EXISTS idx_audit_seq ON audit_logs (seq DESC)`,
+  );
+  await db.execute(
+    `CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_logs (actor_email, created_at DESC)`,
   );
 
   const countRes = await db.execute(`SELECT COUNT(*) AS count FROM projects`);
@@ -282,4 +329,113 @@ export async function listLeads(): Promise<Lead[]> {
     `SELECT * FROM leads ORDER BY created_at DESC`,
   );
   return res.rows.map(rowToLead);
+}
+
+export function rowToAdminUser(row: Row): AdminUser {
+  return {
+    id: String(row.id),
+    name: String(row.name),
+    email: String(row.email),
+    role: String(row.role) as AdminRole,
+    active: Number(row.active ?? 0) === 1,
+    created_by: String(row.created_by ?? ""),
+    last_login_at:
+      row.last_login_at === null || row.last_login_at === undefined
+        ? null
+        : String(row.last_login_at),
+    created_at: String(row.created_at),
+    updated_at: String(row.updated_at),
+  };
+}
+
+export interface AdminUserWithHash extends AdminUser {
+  password_hash: string;
+}
+
+export async function listAdminUsers(): Promise<AdminUser[]> {
+  const db = await ensureDb();
+  const res = await db.execute(
+    `SELECT id, name, email, role, active, created_by, last_login_at, created_at, updated_at FROM admin_users ORDER BY created_at ASC`,
+  );
+  return res.rows.map(rowToAdminUser);
+}
+
+export async function getAdminUserByEmail(
+  email: string,
+): Promise<AdminUserWithHash | null> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `SELECT * FROM admin_users WHERE lower(email) = lower(?) LIMIT 1`,
+    args: [email.trim()],
+  });
+  const row = res.rows[0];
+  if (!row) return null;
+  return {
+    ...rowToAdminUser(row),
+    password_hash: String(row.password_hash),
+  };
+}
+
+export async function getAdminUserById(
+  id: string,
+): Promise<AdminUserWithHash | null> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `SELECT * FROM admin_users WHERE id = ? LIMIT 1`,
+    args: [id],
+  });
+  const row = res.rows[0];
+  if (!row) return null;
+  return {
+    ...rowToAdminUser(row),
+    password_hash: String(row.password_hash),
+  };
+}
+
+export async function countActiveUsers(): Promise<number> {
+  const db = await ensureDb();
+  const res = await db.execute(
+    `SELECT COUNT(*) AS count FROM admin_users WHERE active = 1`,
+  );
+  return Number(res.rows[0]?.count ?? 0);
+}
+
+export async function countActiveOwners(): Promise<number> {
+  const db = await ensureDb();
+  const res = await db.execute(
+    `SELECT COUNT(*) AS count FROM admin_users WHERE active = 1 AND role = 'owner'`,
+  );
+  return Number(res.rows[0]?.count ?? 0);
+}
+
+export function rowToAuditLog(row: Row): AuditLogEntry {
+  return {
+    id: String(row.id),
+    seq: Number(row.seq),
+    created_at: String(row.created_at),
+    actor_id: String(row.actor_id),
+    actor_name: String(row.actor_name),
+    actor_email: String(row.actor_email),
+    actor_role: String(row.actor_role) as AdminRole,
+    action: String(row.action),
+    entity_type: String(row.entity_type) as AuditEntityType,
+    entity_id: String(row.entity_id ?? ""),
+    entity_label: String(row.entity_label ?? ""),
+    before_json: String(row.before_json ?? ""),
+    after_json: String(row.after_json ?? ""),
+    ip_address: String(row.ip_address ?? ""),
+    user_agent: String(row.user_agent ?? ""),
+    prev_hash: String(row.prev_hash),
+    entry_hash: String(row.entry_hash),
+  };
+}
+
+export async function listAuditLogs(limit = 200): Promise<AuditLogEntry[]> {
+  const db = await ensureDb();
+  const safeLimit = Math.min(Math.max(limit, 1), 1000);
+  const res = await db.execute({
+    sql: `SELECT * FROM audit_logs ORDER BY seq DESC LIMIT ?`,
+    args: [safeLimit],
+  });
+  return res.rows.map(rowToAuditLog);
 }
