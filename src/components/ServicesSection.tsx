@@ -29,7 +29,7 @@ export function ServicesSection({
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-6">
           {SERVICES.map((service, idx) => (
             <motion.div
               key={service.id}
@@ -37,7 +37,9 @@ export function ServicesSection({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.25) }}
-              className="group flex flex-col justify-between rounded-2xl border border-[#ded8ce] bg-white p-6 transition hover:border-[#0d2b5b]/40 hover:shadow-lg hover:shadow-[#0d2b5b]/8"
+              className={`group flex flex-col justify-between rounded-2xl border border-[#ded8ce] bg-white p-6 transition hover:border-[#0d2b5b]/40 hover:shadow-lg hover:shadow-[#0d2b5b]/8 ${
+                idx < 3 ? "lg:col-span-2" : "lg:col-span-3"
+              }`}
             >
               <div>
                 <div className="flex items-center justify-between">

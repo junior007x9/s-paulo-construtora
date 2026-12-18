@@ -134,21 +134,8 @@ export const SERVICES = [
     ],
   },
   {
-    id: "reforma",
-    number: "05",
-    title: "Reformas & Levantamento Técnico",
-    short: "Medição criteriosa antes da primeira demolição.",
-    description:
-      "Visita técnica para levantamento de dados e medidas do imóvel existente, garantindo reformas, ampliações e modernizações de fachada com segurança estrutural.",
-    bullets: [
-      "Avaliação estrutural prévia",
-      "Reformas residenciais e áreas gourmet",
-      "Interiores e retrofit de fachadas",
-    ],
-  },
-  {
     id: "consultoria",
-    number: "06",
+    number: "05",
     title: "Consultoria & Estimativas On-line",
     short: "Clareza técnica antes de tomar a decisão.",
     description:

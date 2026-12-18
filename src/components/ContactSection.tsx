@@ -12,10 +12,9 @@ import {
   Phone,
   Send,
 } from "lucide-react";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, SERVICES } from "@/lib/company";
 import {
   LAND_LABELS,
-  SERVICE_LABELS,
   STANDARD_LABELS,
   type LandStatus,
   type QuotePrefill,
@@ -344,9 +343,9 @@ export function ContactSection({
                       }
                       className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#061326] px-3.5 py-2.5 text-sm text-white focus:border-[#f5a623] focus:outline-none"
                     >
-                      {(Object.keys(SERVICE_LABELS) as ServiceType[]).map((k) => (
-                        <option key={k} value={k}>
-                          {SERVICE_LABELS[k]}
+                      {SERVICES.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.title}
                         </option>
                       ))}
                     </select>
