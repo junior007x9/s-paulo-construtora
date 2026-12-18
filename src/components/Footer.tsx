@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Instagram, Lock, MapPin, Phone } from "lucide-react";
+import { Instagram, Lock, MapPin, Phone, Star } from "lucide-react";
 import { COMPANY } from "@/lib/company";
 import { BrandLogo } from "./BrandLogo";
 
@@ -79,6 +79,17 @@ export function Footer() {
                   className="hover:text-white"
                 >
                   {COMPANY.instagramHandle}
+                </a>
+              </li>
+              <li className="flex items-center gap-2">
+                <Star className="h-3.5 w-3.5 shrink-0 fill-current text-[#f5a623]" />
+                <a
+                  href={COMPANY.googleReviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-blue-100 hover:text-white"
+                >
+                  Avaliar a S.Paulo no Google
                 </a>
               </li>
             </ul>

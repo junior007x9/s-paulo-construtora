@@ -34,6 +34,9 @@ export const COMPANY = {
   instagramHandle: "@s.paulo_construtora",
   instagramUrl: "https://www.instagram.com/s.paulo_construtora/",
   instagramEngineeringHandle: "@s.pauloengenharia",
+  googlePlaceId: "ChIJdS-3RmafskART_jkYlvXsOo",
+  googleReviewUrl:
+    "https://search.google.com/local/writereview?placeid=ChIJdS-3RmafskART_jkYlvXsOo",
   googleMapsUrl:
     "https://www.google.com/maps/place/S.Paulo+Construtora/@-5.0850404,-42.7392203,17z/data=!3m1!4b1!4m6!3m5!1s0x40b29f6646b72f75:0xeab0d75b62e4f84f!8m2!3d-5.0850404!4d-42.7392203!16s%2Fg%2F11z1wv6jr6",
   googleMapsEmbedUrl:

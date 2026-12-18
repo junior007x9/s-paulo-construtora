@@ -118,26 +118,39 @@ export function AboutReviewsSection() {
               </h3>
             </div>
 
-            <a
-              href={COMPANY.googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 rounded-2xl border border-[#d1cac0] bg-white px-5 py-3 shadow-xs transition hover:border-[#0d2b5b]/40"
-            >
-              <span className="font-display text-4xl font-extrabold text-[#0d2b5b]">
-                {COMPANY.rating.score}
-              </span>
-              <div>
-                <div className="flex items-center gap-0.5 text-[#f5a623]">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <Star key={n} className="h-4 w-4 fill-current" />
-                  ))}
-                </div>
-                <span className="text-xs font-medium text-[#4b5563]">
-                  {COMPANY.rating.count} avaliações públicas no Google
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={COMPANY.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-3 rounded-2xl border border-[#d1cac0] bg-white px-5 py-3 shadow-xs transition hover:border-[#0d2b5b]/40"
+              >
+                <span className="font-display text-4xl font-extrabold text-[#0d2b5b]">
+                  {COMPANY.rating.score}
                 </span>
-              </div>
-            </a>
+                <div>
+                  <div className="flex items-center gap-0.5 text-[#f5a623]">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Star key={n} className="h-4 w-4 fill-current" />
+                    ))}
+                  </div>
+                  <span className="text-xs font-medium text-[#4b5563]">
+                    {COMPANY.rating.count} avaliações públicas no Google
+                  </span>
+                </div>
+              </a>
+
+              <a
+                href={COMPANY.googleReviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#d97f12] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#e88e1d]"
+              >
+                <Star className="h-4 w-4 fill-current" />
+                Avaliar no Google
+                <ExternalLink className="h-3.5 w-3.5 opacity-85" />
+              </a>
+            </div>
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -167,6 +180,33 @@ export function AboutReviewsSection() {
                 </footer>
               </blockquote>
             ))}
+          </div>
+
+          {/* Direct Google Review invitation banner */}
+          <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#0d2b5b]/15 bg-[#061326] px-6 py-5 text-white shadow-sm sm:flex-row sm:items-center sm:px-7">
+            <div>
+              <p className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#f5a623] uppercase">
+                Sua opinião importa
+              </p>
+              <p className="mt-1 text-base font-bold text-white">
+                Já realizou um projeto, consultoria ou obra com a S.Paulo
+                Construtora?
+              </p>
+              <p className="mt-0.5 text-xs text-blue-200/75">
+                Deixe sua avaliação direta no Google — leva menos de 1 minuto e
+                ajuda mais famílias em Teresina a construir com segurança.
+              </p>
+            </div>
+            <a
+              href={COMPANY.googleReviewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#d97f12] px-5 py-3 text-xs font-bold tracking-wide text-white uppercase shadow-sm transition hover:bg-[#e88e1d]"
+            >
+              <Star className="h-4 w-4 fill-current" />
+              Deixar avaliação no Google
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
           </div>
         </div>
       </div>
