@@ -7,7 +7,9 @@ export const COMPANY = {
     "Do projeto arquitetônico e estrutural à entrega das chaves — com financiamento Caixa (terreno + construção) e acompanhamento de engenheiro em cada etapa.",
   category: "Construtora · Serviço de Engenharia",
   experienceYears: "+15",
-  leadEngineer: "Marcos Vinícius Paulo",
+  leadEngineer: "MARCOS VINICIUS DOS SANTOS PAULO",
+  leadEngineerRole: "Responsável Técnico",
+  leadEngineerRegistration: "Engenheiro Civil · RN 191.008.625-8 · CREA PI 22227",
   serviceArea: "Teresina - PI e região",
   address: {
     building: "Ed. Gurupi",
@@ -45,7 +47,6 @@ export const COMPANY = {
     instagramPosts: "68",
   },
   attributes: [
-    "Empresa de empreendedoras",
     "Estimativas on-line",
     "Engenheiro em Teresina",
   ],

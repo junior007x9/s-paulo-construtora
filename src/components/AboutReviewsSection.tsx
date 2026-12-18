@@ -4,6 +4,7 @@ import {
   Instagram,
   MapPin,
   Quote,
+  ShieldCheck,
   Star,
 } from "lucide-react";
 import { COMPANY, GOOGLE_REVIEWS } from "@/lib/company";
@@ -38,11 +39,11 @@ export function AboutReviewsSection() {
               realidade — do primeiro rascunho ao recebimento das chaves.
             </p>
             <p className="mt-3 text-base leading-relaxed text-[#4b5563]">
-              Atuamos em parceria com a{" "}
+              Nossa empresa{" "}
               <span className="font-semibold text-[#0d2b5b]">
-                {COMPANY.instagramEngineeringHandle}
-              </span>
-              , com acompanhamento técnico do engenheiro{" "}
+                {COMPANY.instagramHandle}
+              </span>{" "}
+              tem acompanhamento técnico do engenheiro{" "}
               <strong className="text-[#0d2b5b]">{COMPANY.leadEngineer}</strong>
               , e recebemos nossos clientes em nosso escritório no{" "}
               <strong className="text-[#0d2b5b]">
@@ -51,6 +52,23 @@ export function AboutReviewsSection() {
               para reuniões de alinhamento, apresentação de projetos e
               consultoria de financiamento.
             </p>
+
+            <div className="mt-5 flex items-start gap-3 rounded-2xl border border-[#0d2b5b]/15 bg-white px-4 py-3.5 shadow-xs">
+              <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0d2b5b] text-[#f5a623]">
+                <ShieldCheck className="h-4.5 w-4.5" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#10438f] uppercase">
+                  {COMPANY.leadEngineerRole}
+                </p>
+                <p className="mt-0.5 text-sm font-extrabold tracking-tight text-[#0d2b5b]">
+                  {COMPANY.leadEngineer}
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] font-medium text-[#4b5563]">
+                  {COMPANY.leadEngineerRegistration}
+                </p>
+              </div>
+            </div>
 
             <div className="mt-6 flex flex-wrap gap-2">
               {COMPANY.attributes.map((attr) => (
