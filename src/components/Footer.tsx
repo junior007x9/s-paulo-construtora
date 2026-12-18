@@ -9,7 +9,11 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <BrandLogo variant="light" layout="horizontal" />
+            <BrandLogo
+              variant="light"
+              layout="stacked"
+              className="[&_img]:h-24"
+            />
             <p className="mt-4 max-w-sm text-xs leading-relaxed text-blue-200/65">
               {COMPANY.tagline}. {COMPANY.experienceYears} anos atuando com
               projetos arquitetônicos e estruturais, construção residencial,
