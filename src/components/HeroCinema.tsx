@@ -227,7 +227,7 @@ export function HeroCinema() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.7, delay: 0.34 }}
-                className="mt-6 hidden max-w-md grid-cols-3 gap-4 border-t border-white/15 pt-5 sm:grid lg:mt-8"
+                className="mt-5 hidden max-w-md grid-cols-3 gap-4 border-t border-white/15 pt-4 sm:grid lg:mt-7"
               >
                 <div>
                   <p className="text-[11px] text-blue-200/70">Experiência</p>
@@ -251,6 +251,23 @@ export function HeroCinema() {
                   </p>
                 </div>
               </motion.div>
+
+              {/* In-flow scroll cue — never overlaps metrics or founder cards on any viewport height */}
+              <motion.div
+                style={{ opacity: scrollCueOpacity }}
+                className="pointer-events-none mt-5 hidden items-center gap-2.5 lg:inline-flex"
+              >
+                <motion.span
+                  animate={prefersReduced ? undefined : { y: [0, 4, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#061326]/70 text-[#f5a623] backdrop-blur-md"
+                >
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </motion.span>
+                <span className="font-mono text-[10px] font-semibold tracking-[0.22em] text-blue-100/70 uppercase">
+                  Role para explorar a arquitetura
+                </span>
+              </motion.div>
             </div>
 
             {/* Right column: Immediate Cinematic Presentation of the Founders */}
@@ -258,23 +275,6 @@ export function HeroCinema() {
               <FoundersHeroStage scrollProgress={smooth} />
             </div>
           </div>
-
-          {/* Animated scroll cue */}
-          <motion.div
-            style={{ opacity: scrollCueOpacity }}
-            className="pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-center lg:left-[32%] lg:flex"
-          >
-            <span className="font-mono text-[10px] font-semibold tracking-[0.26em] text-blue-100/75 uppercase">
-              Role para explorar a arquitetura
-            </span>
-            <motion.span
-              animate={prefersReduced ? undefined : { y: [0, 6, 0] }}
-              transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#061326]/65 text-[#f5a623] backdrop-blur-md"
-            >
-              <ChevronDown className="h-4 w-4" />
-            </motion.span>
-          </motion.div>
         </motion.div>
 
         {/* ACT 2: GTA VI Scroll-Scrubbed Cinema Manifesto Overlay */}
