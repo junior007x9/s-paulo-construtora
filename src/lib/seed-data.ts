@@ -40,10 +40,10 @@ export const INITIAL_PROJECTS: SeedProject[] = [
   {
     id: "proj-terrea-200",
     slug: "casa-terrea-200",
-    title: "Casa Térrea Contemporânea — 200 m²",
+    title: "Casa Padrão Confort — 200 m²",
     subtitle: "Pórtico inclinado, suíte master + 2 suítes e área gourmet com piscina",
     category: "residencial",
-    tier: "Contemporânea",
+    tier: "Confort",
     status: "projeto",
     location: "Terras Alphaville · Teresina - PI",
     area_m2: 200,
@@ -93,7 +93,7 @@ export const INITIAL_PROJECTS: SeedProject[] = [
     is_illustrative: true,
     model_3d: "ouro-100",
     description:
-      "Desenvolvida em parceria com a @s.pauloengenharia, a Casa Padrão Ouro de 100 m² entrega imponência e ótimo aproveitamento de metragem. O volume vertical em pedra natural clara valoriza o pé-direito duplo na sala de estar, cozinha e sala de jantar — excelente porta de entrada para financiamento Caixa.",
+      "A Casa Padrão Ouro de 100 m² entrega imponência e ótimo aproveitamento de metragem. O volume vertical em pedra natural clara valoriza o pé-direito duplo na sala de estar, cozinha e sala de jantar — excelente porta de entrada para financiamento Caixa.",
     highlights: [
       "1 suíte + 2 dormitórios bem distribuídos",
       "Sala de estar com pé-direito duplo",

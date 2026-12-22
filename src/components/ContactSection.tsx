@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { COMPANY, SERVICES } from "@/lib/company";
 import {
+  ACTIVE_STANDARD_CHOICES,
   LAND_LABELS,
   STANDARD_LABELS,
   type LandStatus,
@@ -46,7 +47,7 @@ const DEFAULT_FORM: FormState = {
   service_type: "terreno_construcao_caixa",
   has_land: "nao_procurando",
   estimated_area_m2: "",
-  standard: "sob_medida",
+  standard: "confort",
   budget_range: "",
   message: "",
   source: "site_orcamento",
@@ -420,13 +421,11 @@ export function ContactSection({
                       }
                       className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#061326] px-3.5 py-2.5 text-sm text-white focus:border-[#f5a623] focus:outline-none"
                     >
-                      {(Object.keys(STANDARD_LABELS) as StandardChoice[]).map(
-                        (k) => (
-                          <option key={k} value={k}>
-                            {STANDARD_LABELS[k]}
-                          </option>
-                        ),
-                      )}
+                      {ACTIVE_STANDARD_CHOICES.map((k) => (
+                        <option key={k} value={k}>
+                          {STANDARD_LABELS[k]}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>

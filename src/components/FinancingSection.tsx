@@ -5,11 +5,13 @@ import {
   ArrowRight,
   BadgeCheck,
   Calculator,
+  FileDown,
   Info,
   Landmark,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
+import { COMPANY } from "@/lib/company";
 import {
   LAND_LABELS,
   STANDARD_LABELS,
@@ -25,8 +27,9 @@ import { cn, formatCurrencyBRL } from "@/lib/utils";
  */
 const RATE_BANDS: Record<StandardChoice, { min: number; max: number }> = {
   ouro: { min: 2700, max: 3250 },
-  sob_medida: { min: 3200, max: 3900 },
+  confort: { min: 3200, max: 3900 },
   diamante: { min: 3850, max: 4700 },
+  sob_medida: { min: 3200, max: 3900 },
 };
 
 const CAIXA_CRITERIA = [
@@ -79,6 +82,87 @@ export function FinancingSection({
       source: "simulador_caixa",
       message: `Pré-simulação no site: ${area} m², ${STANDARD_LABELS[standard]}, renda familiar aprox. ${formatCurrencyBRL(income)}/mês. Terreno: ${LAND_LABELS[land]}.`,
     });
+  };
+
+  const handleExportPdf = () => {
+    const win = window.open("", "_blank", "width=900,height=780");
+    if (!win) return;
+    const today = new Date().toLocaleDateString("pt-BR");
+    const origin = window.location.origin;
+    const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Estimativa Preliminar — S.Paulo Construtora</title>
+<style>
+  @page { size: A4; margin: 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0d2b5b; margin: 0; padding: 28px; background: #fff; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0d2b5b; padding-bottom: 18px; }
+  .header img { height: 74px; width: auto; }
+  .meta { text-align: right; font-size: 12px; color: #4b5563; line-height: 1.5; }
+  .meta strong { color: #0d2b5b; font-size: 13px; }
+  .badge { display: inline-block; margin-top: 22px; background: #f3f0ea; color: #d97f12; font-weight: 700; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; }
+  h1 { margin: 10px 0 6px; font-size: 26px; letter-spacing: -0.01em; color: #0d2b5b; }
+  .sub { margin: 0 0 22px; font-size: 13px; color: #4b5563; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .box { border: 1px solid #d8d1c6; border-radius: 12px; padding: 14px 16px; background: #faf8f5; }
+  .box .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #6b7280; }
+  .box .val { margin-top: 6px; font-size: 16px; font-weight: 800; color: #0d2b5b; }
+  .highlight { border-radius: 14px; background: #061326; color: #fff; padding: 20px 22px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .highlight .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: #93c5fd; }
+  .highlight .big { margin-top: 6px; font-size: 24px; font-weight: 800; color: #f5a623; }
+  .highlight .big2 { margin-top: 6px; font-size: 22px; font-weight: 800; color: #ffffff; }
+  .highlight .hint { margin-top: 4px; font-size: 11px; color: #cbd5e1; }
+  .note { font-size: 11px; line-height: 1.55; color: #4b5563; border-left: 3px solid #d97f12; padding: 10px 14px; background: #fffbeb; border-radius: 0 8px 8px 0; }
+  .footer { margin-top: 28px; border-top: 1px solid #e5e0d7; padding-top: 14px; display: flex; justify-content: space-between; font-size: 11px; color: #4b5563; }
+  @media print { body { padding: 0; } }
+</style>
+</head>
+<body>
+  <div class="header">
+    <img src="${origin}/images/logo-oficial-dark.png" alt="S.Paulo Construtora" />
+    <div class="meta">
+      <strong>S.Paulo Construtora</strong><br />
+      ${COMPANY.address.formatted}<br />
+      WhatsApp: ${COMPANY.phoneDisplay} · ${COMPANY.instagramHandle}<br />
+      Emitido em ${today}
+    </div>
+  </div>
+  <span class="badge">Estimativa Orientativa · Financiamento Caixa</span>
+  <h1>Resumo de Pré-Simulação de Obra</h1>
+  <p class="sub">Documento orientativo gerado no site oficial da S.Paulo Construtora para planejamento familiar inicial.</p>
+  <div class="grid">
+    <div class="box"><div class="lbl">Padrão Construtivo</div><div class="val">${STANDARD_LABELS[standard]}</div></div>
+    <div class="box"><div class="lbl">Área Construída Estimada</div><div class="val">${area} m²</div></div>
+    <div class="box"><div class="lbl">Situação do Terreno</div><div class="val">${LAND_LABELS[land]}</div></div>
+    <div class="box"><div class="lbl">Renda Familiar Informada</div><div class="val">${formatCurrencyBRL(income)} / mês</div></div>
+  </div>
+  <div class="highlight">
+    <div>
+      <div class="lbl">Faixa Orientativa de Construção*</div>
+      <div class="big">${formatCurrencyBRL(estimate.min)} – ${formatCurrencyBRL(estimate.max)}</div>
+      <div class="hint">${land === "nao_procurando" ? "Estimativa referente à obra (não inclui o valor do terreno)." : "Estimativa referente à execução completa da obra."}</div>
+    </div>
+    <div>
+      <div class="lbl">Margem de Parcela (até 30%)</div>
+      <div class="big2">${formatCurrencyBRL(estimate.maxParcela)} / mês</div>
+      <div class="hint">Referência inicial para crédito habitacional Caixa.</div>
+    </div>
+  </div>
+  <div class="note">
+    <strong>Aviso importante:</strong> Os valores acima são estimativas paramétricas orientativas para planejamento inicial e não constituem proposta contratual fechada nem aprovação de crédito. O orçamento executivo definitivo é elaborado após análise do terreno, projeto arquitetônico/estrutural e especificações escolhidas; a aprovação do financiamento é exclusiva da Caixa Econômica Federal.
+  </div>
+  <div class="footer">
+    <span><strong>Responsável Técnico:</strong> ${COMPANY.leadEngineer} (${COMPANY.leadEngineerRegistration})</span>
+    <span>${origin}</span>
+  </div>
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };</script>
+</body>
+</html>`;
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
   };
 
   return (
@@ -197,8 +281,8 @@ export function FinancingSection({
                     [
                       { id: "ouro", label: "Padrão Ouro", hint: "Custo-benefício" },
                       {
-                        id: "sob_medida",
-                        label: "Contemporânea",
+                        id: "confort",
+                        label: "Padrão Confort",
                         hint: "Alto equilíbrio",
                       },
                       {
@@ -339,14 +423,24 @@ export function FinancingSection({
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleSend}
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#e08615] px-5 py-3.5 text-sm font-bold text-[#061326] transition hover:bg-[#f5a623]"
-                >
-                  Enviar pré-análise para nossa equipe
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                  <button
+                    type="button"
+                    onClick={handleSend}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#e08615] px-5 py-3.5 text-sm font-bold text-[#061326] transition hover:bg-[#f5a623] sm:col-span-7"
+                  >
+                    Enviar pré-análise para nossa equipe
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExportPdf}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3.5 text-xs font-bold text-white transition hover:border-[#7cc0ff]/55 hover:bg-white/10 sm:col-span-5"
+                  >
+                    <FileDown className="h-4 w-4 text-[#7cc0ff]" />
+                    Baixar resumo (PDF)
+                  </button>
+                </div>
               </div>
             </div>
           </div>

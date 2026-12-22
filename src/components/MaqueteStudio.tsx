@@ -52,7 +52,7 @@ export function MaqueteStudio({
         ? "diamante"
         : spec.id === "ouro-100"
           ? "ouro"
-          : "sob_medida";
+          : "confort";
     onRequestQuote({
       estimated_area_m2: spec.area,
       standard,

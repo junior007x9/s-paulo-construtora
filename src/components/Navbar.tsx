@@ -7,11 +7,12 @@ import { BrandLogo } from "./BrandLogo";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { href: "/#projetos", label: "Projetos" },
+  { href: "/#panorama", label: "Panorama" },
+  { href: "/#fachadas", label: "Fachadas" },
   { href: "/#maquete", label: "Maquete 3D" },
+  { href: "/#projetos", label: "Projetos" },
+  { href: "/#equipe", label: "Equipe" },
   { href: "/#servicos", label: "Serviços" },
-  { href: "/#financiamento", label: "Financiamento" },
-  { href: "/#sobre", label: "Sobre" },
   { href: "/#contato", label: "Contato" },
 ];
 

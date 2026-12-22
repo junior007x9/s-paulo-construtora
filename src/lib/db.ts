@@ -166,6 +166,18 @@ async function runSchemaAndSeed(): Promise<void> {
     `CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_logs (actor_email, created_at DESC)`,
   );
 
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS uploaded_media (
+      id TEXT PRIMARY KEY,
+      filename TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      data_base64 TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      uploaded_by TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    )
+  `);
+
   const countRes = await db.execute(`SELECT COUNT(*) AS count FROM projects`);
   const total = Number(countRes.rows[0]?.count ?? 0);
 
@@ -438,4 +450,55 @@ export async function listAuditLogs(limit = 200): Promise<AuditLogEntry[]> {
     args: [safeLimit],
   });
   return res.rows.map(rowToAuditLog);
+}
+
+export interface StoredMedia {
+  id: string;
+  filename: string;
+  mime_type: string;
+  data_base64: string;
+  size_bytes: number;
+  uploaded_by: string;
+  created_at: string;
+}
+
+export async function saveUploadedMedia(media: StoredMedia): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({
+    sql: `
+      INSERT INTO uploaded_media (
+        id, filename, mime_type, data_base64, size_bytes, uploaded_by, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+    `,
+    args: [
+      media.id,
+      media.filename,
+      media.mime_type,
+      media.data_base64,
+      media.size_bytes,
+      media.uploaded_by,
+      media.created_at,
+    ],
+  });
+}
+
+export async function getUploadedMedia(
+  id: string,
+): Promise<StoredMedia | null> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `SELECT * FROM uploaded_media WHERE id = ? LIMIT 1`,
+    args: [id],
+  });
+  const row = res.rows[0];
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    filename: String(row.filename),
+    mime_type: String(row.mime_type),
+    data_base64: String(row.data_base64),
+    size_bytes: Number(row.size_bytes),
+    uploaded_by: String(row.uploaded_by ?? ""),
+    created_at: String(row.created_at),
+  };
 }

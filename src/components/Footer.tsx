@@ -28,8 +28,13 @@ export function Footer() {
             </h4>
             <ul className="mt-3 space-y-2 text-xs">
               <li>
-                <Link href="/#projetos" className="hover:text-white">
-                  Projetos &amp; Padrões
+                <Link href="/#panorama" className="hover:text-white">
+                  Panorama Interativo
+                </Link>
+              </li>
+              <li>
+                <Link href="/#fachadas" className="hover:text-white">
+                  Fachadas &amp; Padrões
                 </Link>
               </li>
               <li>
@@ -38,8 +43,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#servicos" className="hover:text-white">
-                  Serviços
+                <Link href="/#projetos" className="hover:text-white">
+                  Projetos &amp; Obras
                 </Link>
               </li>
               <li>

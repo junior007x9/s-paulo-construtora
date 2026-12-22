@@ -17,6 +17,7 @@ import {
   Save,
   ShieldCheck,
   Trash2,
+  Upload,
   Users,
   X,
 } from "lucide-react";
@@ -156,6 +157,7 @@ export function AdminDashboard({
   const [leadFilter, setLeadFilter] = useState<"todos" | LeadStatus>("todos");
   const [draft, setDraft] = useState<ProjectFormDraft | null>(null);
   const [savingProject, setSavingProject] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [pwdModalOpen, setPwdModalOpen] = useState(false);
@@ -171,6 +173,57 @@ export function AdminDashboard({
   function showToast(msg: string) {
     setToast(msg);
     setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3500);
+  }
+
+  async function compressImageBeforeUpload(file: File): Promise<Blob> {
+    if (file.size <= 450_000) return file;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxDim = 1600;
+      const ratio = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+      canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return file;
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", 0.84),
+      );
+      return blob ?? file;
+    } catch {
+      return file;
+    }
+  }
+
+  async function handlePhotoUpload(file: File) {
+    if (!draft) return;
+    setUploadingPhoto(true);
+    setModalError(null);
+    try {
+      const optimized = await compressImageBeforeUpload(file);
+      const fd = new FormData();
+      const uploadName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+      fd.append("file", optimized, uploadName);
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: fd,
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        setModalError(data.error ?? "Falha ao enviar foto.");
+        return;
+      }
+      setDraft((prev) =>
+        prev ? { ...prev, image_url: data.url!, is_illustrative: false } : prev,
+      );
+      showToast("Foto enviada e otimizada com sucesso.");
+    } catch {
+      setModalError("Erro de rede ao enviar a foto.");
+    } finally {
+      setUploadingPhoto(false);
+    }
   }
 
   async function handleChangeOwnPassword(e: FormEvent) {
@@ -941,7 +994,7 @@ export function AdminDashboard({
                     className="mt-1 w-full rounded-xl border border-[#cfc7bb] px-3 py-2 text-sm"
                   >
                     {(
-                      ["Diamante", "Contemporânea", "Ouro", "Sob Medida"] as const
+                      ["Ouro", "Confort", "Diamante", "Sob Medida"] as const
                     ).map((t) => (
                       <option key={t} value={t}>
                         {t}
@@ -1039,19 +1092,45 @@ export function AdminDashboard({
                     htmlFor="proj-image-url"
                     className="block text-xs font-bold text-[#0d2b5b]"
                   >
-                    URL da imagem (/images/... ou https://) *
+                    Foto do projeto (envio direto, galeria ou URL) *
                   </label>
-                  <input
-                    id="proj-image-url"
-                    name="image_url"
-                    required
-                    type="text"
-                    value={draft.image_url}
-                    onChange={(e) =>
-                      setDraft({ ...draft, image_url: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-xl border border-[#cfc7bb] px-3 py-2 text-sm"
-                  />
+                  <div className="mt-1 flex items-center gap-2">
+                    <label
+                      className={cn(
+                        "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#0d2b5b]/30 bg-[#0d2b5b] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#10438f]",
+                        uploadingPhoto && "pointer-events-none opacity-65",
+                      )}
+                    >
+                      {uploadingPhoto ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="h-3.5 w-3.5" />
+                      )}
+                      {uploadingPhoto ? "Enviando..." : "Enviar foto"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="sr-only"
+                        disabled={uploadingPhoto}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) void handlePhotoUpload(file);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                    <input
+                      id="proj-image-url"
+                      name="image_url"
+                      required
+                      type="text"
+                      value={draft.image_url}
+                      onChange={(e) =>
+                        setDraft({ ...draft, image_url: e.target.value })
+                      }
+                      className="min-w-0 flex-1 rounded-xl border border-[#cfc7bb] px-3 py-2 text-sm"
+                    />
+                  </div>
                   <select
                     id="proj-image-preset"
                     name="image_preset"
@@ -1059,10 +1138,11 @@ export function AdminDashboard({
                     value=""
                     onChange={(e) => {
                       if (e.target.value) {
+                        const isReal = e.target.value.includes("(real)") || e.target.value.startsWith("/images/fachadas/") || e.target.value.includes("escritorio-real") || e.target.value.includes("edificio-gurupi");
                         setDraft({
                           ...draft,
                           image_url: e.target.value,
-                          is_illustrative: true,
+                          is_illustrative: !isReal,
                         });
                       }
                     }}

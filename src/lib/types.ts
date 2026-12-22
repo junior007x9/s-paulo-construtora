@@ -1,5 +1,10 @@
 export type ProjectCategory = "residencial" | "projeto" | "reforma" | "obra";
-export type ProjectTier = "Diamante" | "Ouro" | "Contemporânea" | "Sob Medida";
+export type ProjectTier =
+  | "Ouro"
+  | "Confort"
+  | "Diamante"
+  | "Contemporânea"
+  | "Sob Medida";
 export type ProjectStatus = "entregue" | "em_obra" | "projeto";
 export type Model3DId = "diamante-250" | "terrea-200" | "ouro-100" | "none";
 
@@ -41,7 +46,7 @@ export type ServiceType =
   | "consultoria";
 
 export type LandStatus = "sim_quitado" | "sim_financiado" | "nao_procurando";
-export type StandardChoice = "ouro" | "diamante" | "sob_medida";
+export type StandardChoice = "ouro" | "confort" | "diamante" | "sob_medida";
 export type LeadStatus =
   | "novo"
   | "em_contato"
@@ -94,10 +99,17 @@ export const LAND_LABELS: Record<LandStatus, string> = {
   nao_procurando: "Ainda não tenho / quero adquirir junto",
 };
 
+export const ACTIVE_STANDARD_CHOICES: StandardChoice[] = [
+  "ouro",
+  "confort",
+  "diamante",
+];
+
 export const STANDARD_LABELS: Record<StandardChoice, string> = {
   ouro: "Padrão Ouro",
+  confort: "Padrão Confort",
   diamante: "Padrão Diamante",
-  sob_medida: "Sob Medida / Contemporânea",
+  sob_medida: "Sob Medida",
 };
 
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
@@ -143,7 +155,7 @@ export interface AdminSessionUser {
   isEnvMaster: boolean;
 }
 
-export type AuditEntityType = "auth" | "project" | "lead" | "user";
+export type AuditEntityType = "auth" | "project" | "lead" | "user" | "media";
 
 export interface AuditLogEntry {
   id: string;
@@ -186,5 +198,6 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   "user.password_reset": "Senha de usuário redefinida",
   "user.deactivate": "Usuário desativado",
   "user.reactivate": "Usuário reativado",
+  "media.upload": "Foto enviada pelo painel",
 };
 

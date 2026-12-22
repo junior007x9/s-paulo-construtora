@@ -6,15 +6,18 @@ const safeImageUrlSchema = z
   .min(1, "Informe uma URL ou caminho de imagem.")
   .max(500)
   .refine(
-    (val) => val.startsWith("/images/") || /^https:\/\/[^\s]+$/i.test(val),
-    "Use um caminho /images/... ou uma URL https:// válida.",
+    (val) =>
+      val.startsWith("/images/") ||
+      val.startsWith("/api/media/") ||
+      /^https:\/\/[^\s]+$/i.test(val),
+    "Use um caminho /images/..., /api/media/... ou uma URL https:// válida.",
   );
 
 export const projectInputSchema = z.object({
   title: z.string().trim().min(3, "Título muito curto.").max(120),
   subtitle: z.string().trim().max(180).default(""),
   category: z.enum(["residencial", "projeto", "reforma", "obra"]),
-  tier: z.enum(["Diamante", "Ouro", "Contemporânea", "Sob Medida"]),
+  tier: z.enum(["Ouro", "Confort", "Diamante", "Contemporânea", "Sob Medida"]),
   status: z.enum(["entregue", "em_obra", "projeto"]),
   location: z.string().trim().min(2, "Informe a localização.").max(120),
   area_m2: z.coerce.number().int().min(10).max(10000),
@@ -73,7 +76,9 @@ export const leadCreateSchema = z.object({
     .max(5000)
     .nullable()
     .optional(),
-  standard: z.enum(["ouro", "diamante", "sob_medida"]).default("sob_medida"),
+  standard: z
+    .enum(["ouro", "confort", "diamante", "sob_medida"])
+    .default("confort"),
   budget_range: z.string().trim().max(120).optional().default(""),
   message: z.string().trim().max(1500).optional().default(""),
   source: z

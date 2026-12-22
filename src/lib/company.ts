@@ -7,9 +7,9 @@ export const COMPANY = {
     "Do projeto arquitetônico e estrutural à entrega das chaves — com financiamento Caixa (terreno + construção) e acompanhamento de engenheiro em cada etapa.",
   category: "Construtora · Serviço de Engenharia",
   experienceYears: "+15",
-  leadEngineer: "MARCOS VINICIUS DOS SANTOS PAULO",
+  leadEngineer: "Marcos Vinícius",
   leadEngineerRole: "Responsável Técnico",
-  leadEngineerRegistration: "Engenheiro Civil · RN 191.008.625-8 · CREA PI 22227",
+  leadEngineerRegistration: "Engenheiro Civil",
   serviceArea: "Teresina - PI e região",
   address: {
     building: "Ed. Gurupi",
@@ -107,7 +107,7 @@ export const SERVICES = [
       "Já possui o lote em condomínio fechado ou bairro de Teresina e região? Cuidamos de toda a execução da fundação ao acabamento fino, com cronograma transparente.",
     bullets: [
       "Execução chave na mão",
-      "Padrões Ouro, Diamante ou Sob Medida",
+      "Padrões Ouro, Confort e Diamante",
       "Relatórios e diário de obra",
     ],
   },
@@ -187,6 +187,48 @@ export const PROCESS_STEPS = [
 
 export const MODEL_SPECS = [
   {
+    id: "ouro-100",
+    slug: "casa-terrea-ouro-100",
+    name: "Padrão Ouro",
+    area: 100,
+    areaLabel: "100 m²",
+    type: "Térrea · Pé-direito Duplo",
+    location: "Terras Alphaville Teresina",
+    summary:
+      "Projeto inteligente de 100 m² com presença de casa de alto padrão: volume vertical revestido em pedra natural, sala e cozinha integradas com pé-direito duplo.",
+    specs: [
+      { label: "Área construída", value: "100 m²" },
+      { label: "Pavimentos", value: "Térreo (1 pav.)" },
+      { label: "Dormitórios", value: "1 suíte + 2 dormitórios" },
+      { label: "Destaque", value: "Sala e jantar pé-direito duplo" },
+      { label: "Social", value: "Cozinha integrada ao jantar" },
+      { label: "Garagem", value: "2 vagas cobertas" },
+      { label: "Ideal para", value: "Terreno + construção Caixa" },
+      { label: "Padrão", value: "Casa Ouro" },
+    ],
+  },
+  {
+    id: "terrea-200",
+    slug: "casa-terrea-200",
+    name: "Padrão Confort",
+    area: 200,
+    areaLabel: "200 m²",
+    type: "Residência Térrea",
+    location: "Terras Alphaville Teresina",
+    summary:
+      "Planta térrea ampla com pórtico inclinado marcante em branco fosco, pilar em madeira ripada, integração total entre sala, cozinha e área gourmet com piscina.",
+    specs: [
+      { label: "Área construída", value: "200 m²" },
+      { label: "Pavimentos", value: "Térreo (1 pav.)" },
+      { label: "Suítes", value: "1 suíte master + 2 suítes" },
+      { label: "Home office", value: "Escritório + closet" },
+      { label: "Banheiros", value: "4 banhos + 1 lavabo" },
+      { label: "Lazer", value: "Área gourmet + piscina" },
+      { label: "Garagem", value: "2 vagas cobertas" },
+      { label: "Financiamento", value: "Compatível com Caixa" },
+    ],
+  },
+  {
     id: "diamante-250",
     slug: "casa-padrao-diamante-250",
     name: "Padrão Diamante",
@@ -207,62 +249,56 @@ export const MODEL_SPECS = [
       { label: "Financiamento", value: "Compatível com Caixa" },
     ],
   },
-  {
-    id: "terrea-200",
-    slug: "casa-terrea-200",
-    name: "Térrea Contemporânea",
-    area: 200,
-    areaLabel: "200 m²",
-    type: "Residência Térrea",
-    location: "Terras Alphaville Teresina",
-    summary:
-      "Planta térrea ampla com pórtico inclinado marcante em branco fosco, pilar em madeira ripada, integração total entre sala, cozinha e área gourmet com piscina.",
-    specs: [
-      { label: "Área construída", value: "200 m²" },
-      { label: "Pavimentos", value: "Térreo (1 pav.)" },
-      { label: "Suítes", value: "1 suíte master + 2 suítes" },
-      { label: "Home office", value: "Escritório + closet" },
-      { label: "Banheiros", value: "4 banhos + 1 lavabo" },
-      { label: "Lazer", value: "Área gourmet + piscina" },
-      { label: "Garagem", value: "2 vagas cobertas" },
-      { label: "Financiamento", value: "Compatível com Caixa" },
-    ],
-  },
-  {
-    id: "ouro-100",
-    slug: "casa-terrea-ouro-100",
-    name: "Padrão Ouro",
-    area: 100,
-    areaLabel: "100 m²",
-    type: "Térrea · Pé-direito Duplo",
-    location: "Terras Alphaville Teresina",
-    summary:
-      "Projeto inteligente de 100 m² com presença de casa de alto padrão: volume vertical revestido em pedra natural, sala e cozinha integradas com pé-direito duplo.",
-    specs: [
-      { label: "Área construída", value: "100 m²" },
-      { label: "Pavimentos", value: "Térreo (1 pav.)" },
-      { label: "Dormitórios", value: "1 suíte + 2 dormitórios" },
-      { label: "Destaque", value: "Sala e jantar pé-direito duplo" },
-      { label: "Social", value: "Cozinha integrada ao jantar" },
-      { label: "Garagem", value: "2 vagas cobertas" },
-      { label: "Ideal para", value: "Terreno + construção Caixa" },
-      { label: "Parceria", value: "S.Paulo Engenharia" },
-    ],
-  },
 ] as const;
 
 export const BUILTIN_IMAGES = [
   {
-    label: "Casa Padrão Diamante 250 m² (ilustrativo)",
-    url: "/images/casa-diamante-250.jpg",
+    label: "Fachada Oficial — Frontal Aberta (real)",
+    url: "/images/fachadas/fachada-oficial-04-frontal.jpg",
   },
   {
-    label: "Casa Térrea 200 m² (ilustrativo)",
+    label: "Fachada Oficial — Com Muro & Portão (real)",
+    url: "/images/fachadas/fachada-oficial-01-portao.jpg",
+  },
+  {
+    label: "Fachada Oficial — Garagem & Pedra (real)",
+    url: "/images/fachadas/fachada-oficial-03-aberta-dir.jpg",
+  },
+  {
+    label: "Fachada Oficial — Perspectiva Jardim (real)",
+    url: "/images/fachadas/fachada-oficial-02-aberta-esq.jpg",
+  },
+  {
+    label: "Fachada Oficial — Perspectiva Portão & Vidro (real)",
+    url: "/images/fachadas/fachada-oficial-05-portao-persp.jpg",
+  },
+  {
+    label: "Fachada Oficial — Minimalista Pórtico LED (real)",
+    url: "/images/fachadas/fachada-oficial-06-minimalista.jpg",
+  },
+  {
+    label: "Fachada Cinema Crepúsculo (ilustrativo)",
+    url: "/images/panorama-fachada-cinema.jpg",
+  },
+  {
+    label: "Sala Pé-Direito Duplo Panorama (ilustrativo)",
+    url: "/images/panorama-sala-pe-direito.jpg",
+  },
+  {
+    label: "Cozinha Gourmet & Piscina Panorama (ilustrativo)",
+    url: "/images/panorama-cozinha-gourmet.jpg",
+  },
+  {
+    label: "Casa Padrão Ouro 100 m² (ilustrativo)",
+    url: "/images/casa-ouro-100.jpg",
+  },
+  {
+    label: "Casa Padrão Confort 200 m² (ilustrativo)",
     url: "/images/casa-terrea-200.jpg",
   },
   {
-    label: "Casa Térrea Padrão Ouro 100 m² (ilustrativo)",
-    url: "/images/casa-ouro-100.jpg",
+    label: "Casa Padrão Diamante 250 m² (ilustrativo)",
+    url: "/images/casa-diamante-250.jpg",
   },
   {
     label: "Fachada Contemporânea Madeira & Pedra (ilustrativo)",
@@ -277,11 +313,57 @@ export const BUILTIN_IMAGES = [
     url: "/images/obra-drone-terreno.jpg",
   },
   {
+    label: "Sócios-Fundadores — Apresentação (foto real)",
+    url: "/images/equipe/socios-apresentacao.jpg",
+  },
+  {
+    label: "Sócios-Fundadores — Projetos (foto real)",
+    url: "/images/equipe/socios-projetos.jpg",
+  },
+  {
     label: "Escritório S.Paulo (foto real)",
     url: "/images/escritorio-real.jpg",
   },
   {
     label: "Ed. Gurupi — Fachada (foto real)",
     url: "/images/edificio-gurupi.jpg",
+  },
+] as const;
+
+export const FAQ_ITEMS = [
+  {
+    question: "Posso financiar a construção pela Caixa se o meu terreno ainda está financiado na loteadora?",
+    answer:
+      "Sim! A modalidade Aquisição de Terreno + Construção da Caixa permite quitar o saldo devedor junto à loteadora e unificar o financiamento da obra em um único contrato, sujeito à análise de crédito e documentação do lote.",
+  },
+  {
+    question: "Quais são os requisitos básicos para financiar terreno e construção pela Caixa?",
+    answer:
+      "Os três pilares iniciais são: renda familiar formal ou comprovada compatível com a parcela (geralmente comprometendo até 30% da renda), margem disponível para financiamento e CPF sem restrições no momento da aprovação.",
+  },
+  {
+    question: "Qual a diferença entre os padrões Ouro, Confort e Diamante?",
+    answer:
+      "Todos seguem o mesmo rigor estrutural e acompanhamento de engenharia. O Padrão Ouro (90–130 m²) foca em ótimo custo-benefício com pé-direito duplo; o Padrão Confort (140–210 m²) amplia suítes, esquadrias e área gourmet com piscina; e o Padrão Diamante (220–350+ m²) entrega arquitetura de alto padrão em sobrado ou térrea monumental com acabamentos selecionados.",
+  },
+  {
+    question: "Quanto tempo leva para construir uma residência em Teresina?",
+    answer:
+      "O prazo médio varia conforme a metragem e o padrão escolhido: cerca de 6 a 8 meses para casas Padrão Ouro, 8 a 11 meses para Padrão Confort e 11 a 15 meses para residências Padrão Diamante, seguindo cronograma físico-financeiro definido antes do início da obra.",
+  },
+  {
+    question: "Vocês cuidam do projeto arquitetônico, estrutural e aprovações?",
+    answer:
+      "Sim. Entregamos o pacote completo: levantamento do terreno, fachada e maquete 3D, cálculo estrutural, projetos complementares, aprovação na Prefeitura/condomínio e montagem da pasta técnica exigida pela Caixa.",
+  },
+  {
+    question: "Como funciona a liberação de recursos da Caixa durante a obra?",
+    answer:
+      "Na construção financiada, a Caixa libera as parcelas conforme o avanço físico medido em vistorias periódicas de engenharia no canteiro. Nossa equipe planeja o cronograma e acompanha cada medição até a entrega final das chaves.",
+  },
+  {
+    question: "Posso fazer uma primeira reunião on-line ou presencial no escritório?",
+    answer:
+      "Sim! Atendemos tanto on-line (com estimativa orientativa inicial) quanto presencialmente em nosso escritório no Ed. Gurupi — Av. Mirtes Melão, Nº 6667 (Gurupi, Teresina - PI), de segunda a sexta (08h–18h) e aos sábados (09h–14h).",
   },
 ] as const;
