@@ -262,7 +262,7 @@ export function HeroCinema() {
           {/* Animated scroll cue */}
           <motion.div
             style={{ opacity: scrollCueOpacity }}
-            className="pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-center lg:flex"
+            className="pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-center lg:left-[32%] lg:flex"
           >
             <span className="font-mono text-[10px] font-semibold tracking-[0.26em] text-blue-100/75 uppercase">
               Role para explorar a arquitetura
