@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  BookOpen,
   Building2,
   Database,
   ExternalLink,
@@ -46,6 +47,7 @@ import { buildWhatsAppUrl, cn, formatDateBR } from "@/lib/utils";
 import { BrandLogo } from "./BrandLogo";
 import { AdminUsersPanel } from "./AdminUsersPanel";
 import { AdminAuditPanel } from "./AdminAuditPanel";
+import { AdminQuickGuide } from "./AdminQuickGuide";
 
 interface ProjectFormDraft {
   id?: string;
@@ -165,10 +167,34 @@ export function AdminDashboard({
   const [newPwd, setNewPwd] = useState("");
   const [pwdSaving, setPwdSaving] = useState(false);
   const [pwdError, setPwdError] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(true);
   const [leadNotesDraft, setLeadNotesDraft] = useState<Record<string, string>>(
     () =>
       Object.fromEntries(initialLeads.map((l) => [l.id, l.notes])),
   );
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("spaulo_admin_guide_dismissed");
+      if (saved === "1") {
+        setGuideOpen(false);
+      }
+    } catch {
+      // Ignore storage access errors in private mode
+    }
+  }, []);
+
+  function toggleGuide(nextOpen: boolean) {
+    setGuideOpen(nextOpen);
+    try {
+      window.localStorage.setItem(
+        "spaulo_admin_guide_dismissed",
+        nextOpen ? "0" : "1",
+      );
+    } catch {
+      // Ignore storage access errors
+    }
+  }
 
   function showToast(msg: string) {
     setToast(msg);
@@ -435,6 +461,19 @@ export function AdminDashboard({
               <Database className="h-3 w-3" />
               {dbLabel}
             </span>
+            <button
+              type="button"
+              onClick={() => toggleGuide(!guideOpen)}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition",
+                guideOpen
+                  ? "border-[#f5a623]/60 bg-[#d97f12]/20 text-[#ffd28a]"
+                  : "border-white/15 text-blue-100 hover:bg-white/10",
+              )}
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#f5a623]" />
+              Guia rápido
+            </button>
             {!currentUser.isEnvMaster ? (
               <button
                 type="button"
@@ -470,6 +509,20 @@ export function AdminDashboard({
       </header>
 
       <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+        <AdminQuickGuide
+          open={guideOpen}
+          canChangeOwnPassword={!currentUser.isEnvMaster}
+          onDismiss={() => toggleGuide(false)}
+          onOpenPasswordModal={() => {
+            setPwdError(null);
+            setCurPwd("");
+            setNewPwd("");
+            setPwdModalOpen(true);
+          }}
+          onGoToProjects={() => setTab("projects")}
+          onGoToLeads={() => setTab("leads")}
+        />
+
         {/* KPI strip */}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div className="rounded-2xl border border-[#d6cfc4] bg-white p-5">
